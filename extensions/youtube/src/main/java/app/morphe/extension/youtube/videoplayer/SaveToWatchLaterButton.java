@@ -20,10 +20,13 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.spoof.SpoofAppVersionPatch;
+import app.morphe.extension.youtube.patches.AddToQueuePatch;
 import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.SaveToWatchLaterPatch;
 import app.morphe.extension.youtube.patches.VersionCheckPatch;
 import app.morphe.extension.youtube.patches.VideoInformation;
+import app.morphe.extension.youtube.patches.queue.NativePlaylistQueuePatch;
+import app.morphe.extension.youtube.patches.queue.QueueFullscreenActions;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
 import app.morphe.extension.youtube.patches.utils.LocalQueueSheet;
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
@@ -73,6 +76,10 @@ public class SaveToWatchLaterButton {
 
             Function<Boolean, Void> clickAction = openQueue -> {
                 if (openQueue) {
+                    if (NativePlaylistQueuePatch.isPatchIncluded() && AddToQueuePatch.isNativeQueueEnabled()) {
+                        QueueFullscreenActions.openNativeQueuePanel();
+                        return null;
+                    }
                     View controls = controlsRef.get();
                     if (controls == null) {
                         Logger.printException(() -> "Context is null");

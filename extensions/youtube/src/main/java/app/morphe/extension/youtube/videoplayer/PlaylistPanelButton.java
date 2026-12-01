@@ -9,11 +9,7 @@ package app.morphe.extension.youtube.videoplayer;
 
 import android.view.View;
 
-import java.util.HashMap;
-
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.youtube.innertube.queue.fullscreen.QueueFullscreenRenderer;
-import app.morphe.extension.youtube.patches.CommandRouterPatch;
 import app.morphe.extension.youtube.patches.VideoInformation;
 import app.morphe.extension.youtube.patches.queue.QueueFullscreenActions;
 import app.morphe.extension.youtube.settings.Settings;
@@ -24,12 +20,6 @@ import app.morphe.extension.youtube.videoplayer.LegacyPlayerControlButton.Button
  */
 @SuppressWarnings("unused")
 public class PlaylistPanelButton {
-
-    private static final byte[] SHOW_PLAYLIST_PANEL_COMMAND = QueueFullscreenRenderer.Endpoint.newBuilder()
-            .setShowEngagementPanel(QueueFullscreenRenderer.ShowPanel.newBuilder()
-                    .setPanelId(QueueFullscreenActions.PLAYLIST_PANEL_ID))
-            .build()
-            .toByteArray();
 
     static {
         if (Settings.PLAYLIST_PANEL_BUTTON.get()) {
@@ -50,21 +40,11 @@ public class PlaylistPanelButton {
                     () -> Settings.PLAYLIST_PANEL_BUTTON.get() && !VideoInformation.getPlaylistId().isEmpty()
                             ? ButtonVisibility.ENABLED
                             : ButtonVisibility.DISABLED,
-                    view -> openPlaylistPanel(),
+                    view -> QueueFullscreenActions.openPlaylistPanel(),
                     null
             );
         } catch (Exception ex) {
             Logger.printException(() -> "initializeLegacyButton failure", ex);
-        }
-    }
-
-    private static void openPlaylistPanel() {
-        try {
-            if (!CommandRouterPatch.executeCommand(SHOW_PLAYLIST_PANEL_COMMAND, new HashMap<>())) {
-                Logger.printDebug(() -> "No command router of a shown activity");
-            }
-        } catch (Exception ex) {
-            Logger.printException(() -> "openPlaylistPanel failure", ex);
         }
     }
 }
